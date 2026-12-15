@@ -24,6 +24,7 @@
       <div class="header-meta">
         <span class="year-pill" id="academicYearLabel">Tahun 2025 / 2026</span>
         <span class="status-pill status-loading" id="connectionBadge">Memuat data...</span>
+        <a href="rekap.html" class="nav-pill">Halaman Guru &rarr;</a>
       </div>
     </div>
   </header>
@@ -212,9 +213,12 @@
           </div>
         </div>
 
-        <!-- Ringkasan Rata-rata -->
+        <!-- Ringkasan Total & Nilai Rerata -->
         <div class="average-bar">
-          <span>Perkiraan Rata-rata Nilai:</span>
+          <div class="average-meta">
+            <span>Nilai Rerata <small>(Total 4 Nilai &divide; 4)</small></span>
+            <span class="total-sub">Total Skor: <strong id="totalPreview">-</strong></span>
+          </div>
           <strong class="average-value" id="averagePreview">-</strong>
         </div>
 
@@ -281,7 +285,8 @@
         <div class="receipt-row"><span>2. Norma, POS &amp; K3LH</span><strong id="recN2">-</strong></div>
         <div class="receipt-row"><span>3. Kompetensi Teknis</span><strong id="recN3">-</strong></div>
         <div class="receipt-row"><span>4. Alur Bisnis</span><strong id="recN4">-</strong></div>
-        <div class="receipt-row receipt-avg"><span>Rata-rata</span><strong id="recAvg">-</strong></div>
+        <div class="receipt-row"><span>Total 4 Nilai</span><strong id="recTotal">-</strong></div>
+        <div class="receipt-row receipt-avg"><span>Nilai Rerata (Total &divide; 4)</span><strong id="recAvg">-</strong></div>
         <hr class="receipt-divider" />
         <div class="receipt-row"><span>Waktu Input</span><strong id="recTime">-</strong></div>
         <div class="receipt-row">

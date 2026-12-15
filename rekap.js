@@ -105,6 +105,9 @@
     resNama: document.getElementById('resNama'),
     resStatusSub: document.getElementById('resStatusSub'),
     resStatusChip: document.getElementById('resStatusChip'),
+    resRerataHero: document.getElementById('resRerataHero'),
+    resRerataBig: document.getElementById('resRerataBig'),
+    resRerataSub: document.getElementById('resRerataSub'),
     resKelas: document.getElementById('resKelas'),
     resPembimbingSekolah: document.getElementById('resPembimbingSekolah'),
     resDudi: document.getElementById('resDudi'),
@@ -297,8 +300,14 @@
       el.resN4.textContent = formatScore(rec.nilai4);
 
       const total = calcTotal(rec);
+      const rerataText = formatRerata(rec);
       el.resTotal.textContent = total !== null ? String(total) : '-';
-      el.resRerata.textContent = formatRerata(rec);
+      el.resRerata.textContent = rerataText;
+
+      el.resRerataBig.textContent = rerataText;
+      el.resRerataSub.textContent =
+        total !== null ? 'Total Skor: ' + total + ' \u00F7 4' : 'Nilai Rerata (Total \u00F7 4)';
+      el.resRerataHero.classList.remove('hidden');
 
       if (rec.buktiLink) {
         el.resBuktiBtn.href = rec.buktiLink;
@@ -315,6 +324,7 @@
       el.resStatusChip.textContent = 'Belum Input';
       el.resStatusSub.textContent = 'Menunggu input nilai dari siswa';
 
+      el.resRerataHero.classList.add('hidden');
       el.resScoresBox.classList.add('hidden');
       el.resPendingBox.classList.remove('hidden');
     }

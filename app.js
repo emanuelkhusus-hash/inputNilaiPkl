@@ -125,6 +125,7 @@
       document.getElementById('nilai3'),
       document.getElementById('nilai4')
     ],
+    totalPreview: document.getElementById('totalPreview'),
     averagePreview: document.getElementById('averagePreview'),
 
     dropzone: document.getElementById('dropzone'),
@@ -150,6 +151,7 @@
     recN2: document.getElementById('recN2'),
     recN3: document.getElementById('recN3'),
     recN4: document.getElementById('recN4'),
+    recTotal: document.getElementById('recTotal'),
     recAvg: document.getElementById('recAvg'),
     recTime: document.getElementById('recTime'),
     recFileLink: document.getElementById('recFileLink'),
@@ -427,7 +429,7 @@
     }
   }
 
-  // --- Skor & Rata-rata ---
+  // --- Skor, Total & Rerata ---
   function updateAverage() {
     const vals = el.nilaiInputs.map(input => {
       const raw = input.value.trim();
@@ -439,9 +441,12 @@
     });
 
     if (vals.every(v => v !== null)) {
-      const avg = (vals[0] + vals[1] + vals[2] + vals[3]) / 4;
+      const total = Math.round((vals[0] + vals[1] + vals[2] + vals[3]) * 100) / 100;
+      const avg = total / 4;
+      if (el.totalPreview) el.totalPreview.textContent = total;
       el.averagePreview.textContent = avg.toFixed(2);
     } else {
+      if (el.totalPreview) el.totalPreview.textContent = '-';
       el.averagePreview.textContent = '-';
     }
   }
@@ -612,6 +617,7 @@
   function resetGradeForm() {
     el.gradeForm.reset();
     el.nilaiInputs.forEach(i => i.classList.remove('invalid'));
+    if (el.totalPreview) el.totalPreview.textContent = '-';
     el.averagePreview.textContent = '-';
     el.submitErrorBox.classList.add('hidden');
     resetPreparedFile();
@@ -705,7 +711,9 @@
       el.recN2.textContent = scores[1];
       el.recN3.textContent = scores[2];
       el.recN4.textContent = scores[3];
-      el.recAvg.textContent = result.rataRata;
+      const totalSkor = Math.round((scores[0] + scores[1] + scores[2] + scores[3]) * 100) / 100;
+      if (el.recTotal) el.recTotal.textContent = totalSkor;
+      el.recAvg.textContent = Number(result.rataRata).toFixed(2);
       el.recTime.textContent = result.waktuInput || '-';
 
       if (IS_DEMO) {

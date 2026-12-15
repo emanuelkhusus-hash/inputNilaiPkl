@@ -1,7 +1,9 @@
 # Panduan Setup & Deploy: Input Nilai PKL (GitHub Pages + Google Spreadsheet)
 
 Aplikasi ini terdiri dari:
-- **Frontend Statis** (`index.html`, `styles.css`, `app.js`, `config.js`) yang di-host gratis di **GitHub Pages**.
+- **Frontend Statis** (`index.html`, `rekap.html`, `styles.css`, `app.js`, `rekap.js`, `config.js`) yang di-host gratis di **GitHub Pages**:
+  - `index.html`: Halaman input nilai untuk **Siswa**.
+  - `rekap.html`: Halaman pencarian & rekap nilai (beserta skor rerata dan foto bukti) untuk **Bapak/Ibu Guru**.
 - **Backend Bridge** (`gas/Code.gs`) yang dipasang di **Google Apps Script** pada Spreadsheet **Nilai PKL** Anda.
 
 ---
@@ -55,8 +57,10 @@ Aplikasi ini terdiri dari:
 1. Buat repository baru di GitHub (misal nama: `input-nilai-pkl`), set ke **Public** (agar GitHub Pages gratis aktif).
 2. Upload seluruh file frontend ke repository tersebut:
    - `index.html`
+   - `rekap.html`
    - `styles.css`
    - `app.js`
+   - `rekap.js`
    - `config.js`
    *(Folder `gas/` boleh ikut di-push sebagai dokumentasi atau diabaikan).*
 3. Di halaman repository GitHub, masuk ke tab **Settings** → menu **Pages** (di sidebar kiri).
