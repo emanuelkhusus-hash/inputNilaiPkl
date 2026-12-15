@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Nilai PKL (Halaman Guru) - SMK Negeri 1 Giritontro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-accent" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container container-wide header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">PKL</div>
+        <div>
+          <p class="brand-school" id="schoolNameLabel">SMK Negeri 1 Giritontro</p>
+          <h1 class="brand-title">Pencarian &amp; Rekap Nilai PKL (Guru)</h1>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="year-pill" id="academicYearLabel">Tahun 2025 / 2026</span>
+        <span class="status-pill status-loading" id="connectionBadge">Memuat data...</span>
+        <a href="index.html" class="nav-pill">&larr; Form Input Siswa</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container container-wide main-content">
+    <div class="alert alert-info hidden" id="demoBanner" role="status">
+      <div class="alert-icon">i</div>
+      <div>
+        <strong>Mode Demo Aktif</strong> — URL Google Apps Script belum diatur di <code>config.js</code>. Data yang tampil adalah data contoh.
+      </div>
+    </div>
+
+    <div class="alert alert-error hidden" id="rekapError" role="alert">
+      <div class="alert-icon">!</div>
+      <div id="rekapErrorText">Gagal memuat data rekap.</div>
+      <button type="button" class="btn btn-sm btn-outline" id="retryBtn">Coba Lagi</button>
+    </div>
+
+    <!-- Statistik -->
+    <section class="stats-grid" aria-label="Ringkasan nilai PKL">
+      <div class="stat-card">
+        <span class="stat-label">Total Peserta PKL</span>
+        <strong class="stat-value" id="statTotal">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Sudah Input Nilai</span>
+        <strong class="stat-value stat-value-success" id="statDone">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Belum Input</span>
+        <strong class="stat-value stat-value-warning" id="statPending">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Rerata Nilai Keseluruhan</span>
+        <strong class="stat-value stat-value-primary" id="statAvg">-</strong>
+      </div>
+    </section>
+
+    <!-- Pencarian & Filter -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Cari Nama Peserta &amp; Filter Data</h2>
+          <p class="card-subtitle">Ketik nama siswa atau tempat PKL, lalu klik tombol <strong>Detail</strong> untuk melihat rincian skor dan foto bukti.</p>
+        </div>
+      </div>
+
+      <div class="filter-grid">
+        <div class="form-group mb-0">
+          <label for="searchInput">Cari Nama Peserta / Nama DUDI</label>
+          <input type="text" id="searchInput" class="form-control" placeholder="Contoh: ABDILLAH atau SHARP..." />
+        </div>
+
+        <div class="form-group mb-0">
+          <label for="kelasFilter">Kelas</label>
+          <select id="kelasFilter" class="form-control">
+            <option value="">Semua Kelas</option>
+          </select>
+        </div>
+
+        <div class="form-group mb-0">
+          <label for="supervisorFilter">Pembimbing Sekolah</label>
+          <select id="supervisorFilter" class="form-control">
+            <option value="">Semua Pembimbing</option>
+          </select>
+        </div>
+
+        <div class="form-group mb-0">
+          <label for="statusFilter">Status Input</label>
+          <select id="statusFilter" class="form-control">
+            <option value="">Semua Status</option>
+            <option value="done">Sudah Input</option>
+            <option value="pending">Belum Input</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <span class="filter-count" id="filterCountLabel">Menampilkan 0 data</span>
+        <div class="btn-group">
+          <button type="button" class="btn btn-sm btn-outline" id="resetFilterBtn">Reset Filter</button>
+          <button type="button" class="btn btn-sm btn-outline" id="refreshBtn">Muat Ulang dari Sheet</button>
+          <button type="button" class="btn btn-sm btn-primary" id="exportCsvBtn">Download CSV (Excel)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabel Hasil -->
+    <section class="card">
+      <div class="table-wrap">
+        <table class="rekap-table">
+          <thead>
+            <tr>
+              <th class="col-num">No</th>
+              <th>Nama Peserta &amp; DUDI</th>
+              <th>Kelas</th>
+              <th>Pembimbing Sekolah</th>
+              <th class="col-num" title="Soft Skills">N1</th>
+              <th class="col-num" title="Norma, POS & K3LH">N2</th>
+              <th class="col-num" title="Kompetensi Teknis">N3</th>
+              <th class="col-num" title="Alur Bisnis">N4</th>
+              <th class="col-num">Rerata</th>
+              <th>Status</th>
+              <th class="col-num">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="rekapTableBody">
+            <tr>
+              <td colspan="11" class="table-empty">Memuat data dari Google Spreadsheet...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Detail Skor Siswa -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle">Detail Nilai PKL</h3>
+          <p class="card-subtitle" id="modalSubtitle">-</p>
+        </div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="student-info-card">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Kelas</span>
+            <strong class="info-value" id="detKelas">-</strong>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Pembimbing Sekolah</span>
+            <strong class="info-value" id="detPembimbingSekolah">-</strong>
+          </div>
+          <div class="info-item info-span-2">
+            <span class="info-label">Nama DUDI / Tempat PKL</span>
+            <strong class="info-value" id="detDudi">-</strong>
+          </div>
+          <div class="info-item info-span-2">
+            <span class="info-label">Alamat DUDI</span>
+            <span class="info-value" id="detAlamat">-</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Pembimbing DUDI</span>
+            <span class="info-value" id="detPembimbingDudi">-</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Waktu Input</span>
+            <span class="info-value" id="detWaktu">-</span>
+          </div>
+        </div>
+      </div>
+
+      <table class="detail-scores-table">
+        <thead>
+          <tr>
+            <th>Tujuan Pembelajaran</th>
+            <th class="col-num">Skor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. Menerapkan <em>soft skills</em> yang dibutuhkan dalam dunia kerja (tempat PKL)</td>
+            <td class="col-num" id="detN1">-</td>
+          </tr>
+          <tr>
+            <td>2. Menerapkan norma, POS dan K3LH yang ada pada dunia kerja (tempat PKL)</td>
+            <td class="col-num" id="detN2">-</td>
+          </tr>
+          <tr>
+            <td>3. Menerapkan kompetensi teknis yang sudah dipelajari di sekolah dan/atau baru dipelajari pada dunia kerja (tempat PKL)</td>
+            <td class="col-num" id="detN3">-</td>
+          </tr>
+          <tr>
+            <td>4. Memahami alur bisnis dunia kerja tempat PKL</td>
+            <td class="col-num" id="detN4">-</td>
+          </tr>
+          <tr class="row-total">
+            <td>Total 4 Nilai</td>
+            <td class="col-num" id="detTotal">-</td>
+          </tr>
+          <tr class="row-rerata">
+            <td>Nilai Rerata (Total &divide; 4)</td>
+            <td class="col-num" id="detRerata">-</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="actions-end">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary hidden" id="detBuktiBtn">
+          Lihat Foto Bukti di Drive &#8599;
+        </a>
+        <button type="button" class="btn btn-outline" id="closeModalFooterBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container container-wide">
+      <p>&copy; 2025/2026 SMK Negeri 1 Giritontro &bull; Halaman Rekap Nilai PKL (Guru)</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="rekap.js"></script>
+</body>
+</html>
