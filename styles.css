@@ -1212,6 +1212,55 @@ label {
   margin-bottom: 0;
 }
 
+.rekap-counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.counter-box {
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  text-align: center;
+}
+
+.counter-done {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+}
+
+.counter-pending {
+  background: var(--warning-soft);
+  border-color: var(--warning-border);
+}
+
+.counter-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.counter-num {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter-done .counter-num {
+  color: var(--success);
+}
+
+.counter-pending .counter-num {
+  color: var(--warning);
+}
+
 .rerata-hero-label {
   font-size: 12.5px;
   font-weight: 800;
