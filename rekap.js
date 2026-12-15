@@ -336,6 +336,8 @@
     el.searchInput.value = '';
     el.clearRekapSearchBtn.classList.add('hidden');
     el.rekapSearchDropdown.classList.add('hidden');
+    el.resRerataHero.classList.add('hidden');
+    el.resPendingBox.classList.add('hidden');
     el.resultCard.classList.add('hidden');
     el.searchInput.focus();
   }
@@ -350,7 +352,11 @@
   el.searchInput.addEventListener('input', () => {
     const val = el.searchInput.value;
     el.clearRekapSearchBtn.classList.toggle('hidden', !val);
-    if (!val) el.resultCard.classList.add('hidden');
+    if (!val) {
+      el.resRerataHero.classList.add('hidden');
+      el.resPendingBox.classList.add('hidden');
+      el.resultCard.classList.add('hidden');
+    }
     renderDropdown(val);
   });
 

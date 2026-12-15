@@ -24,7 +24,6 @@
       <div class="header-meta">
         <span class="year-pill" id="academicYearLabel">Tahun 2025 / 2026</span>
         <span class="status-pill status-loading" id="connectionBadge">Memuat data...</span>
-        <a href="index.html" class="nav-pill">&larr; Form Input Siswa</a>
       </div>
     </div>
   </header>
@@ -71,6 +70,21 @@
         </div>
         <p class="field-hint" id="studentCountHint">Menghubungkan ke database Spreadsheet...</p>
       </div>
+
+      <!-- Nilai Rerata Besar tepat di bawah pencarian (posisi tengah atas) -->
+      <div class="rerata-hero hidden" id="resRerataHero">
+        <span class="rerata-hero-label">Nilai Rerata PKL</span>
+        <strong class="rerata-hero-value" id="resRerataBig">-</strong>
+        <span class="rerata-hero-sub" id="resRerataSub">Total Skor: - &divide; 4</span>
+      </div>
+
+      <!-- Jika Belum Input -->
+      <div class="alert alert-warning hidden rerata-pending" id="resPendingBox" role="status">
+        <div class="alert-icon">!</div>
+        <div>
+          <strong>Belum Ada Nilai</strong> — Siswa ini belum menginput nilai PKL.
+        </div>
+      </div>
     </section>
 
     <!-- Hasil Nilai Siswa Terpilih (1 per 1) -->
@@ -81,13 +95,6 @@
           <p class="card-subtitle" id="resStatusSub">-</p>
         </div>
         <span class="status-chip" id="resStatusChip">-</span>
-      </div>
-
-      <!-- Nilai Rerata Besar di Bagian Tengah Atas -->
-      <div class="rerata-hero hidden" id="resRerataHero">
-        <span class="rerata-hero-label">Nilai Rerata PKL</span>
-        <strong class="rerata-hero-value" id="resRerataBig">-</strong>
-        <span class="rerata-hero-sub" id="resRerataSub">Total Skor: - &divide; 4</span>
       </div>
 
       <div class="student-info-card">
@@ -116,14 +123,6 @@
             <span class="info-label">Waktu Input</span>
             <span class="info-value" id="resWaktu">-</span>
           </div>
-        </div>
-      </div>
-
-      <!-- Jika Belum Input -->
-      <div class="alert alert-warning hidden mb-0" id="resPendingBox" role="status">
-        <div class="alert-icon">!</div>
-        <div>
-          <strong>Belum Ada Nilai</strong> — Siswa ini belum menginput nilai PKL.
         </div>
       </div>
 
