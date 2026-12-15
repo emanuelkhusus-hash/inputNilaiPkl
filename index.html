@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Input Nilai PKL - SMK Negeri 1 Giritontro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-accent" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">PKL</div>
+        <div>
+          <p class="brand-school" id="schoolNameLabel">SMK Negeri 1 Giritontro</p>
+          <h1 class="brand-title">Portal Input Nilai PKL</h1>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="year-pill" id="academicYearLabel">Tahun 2025 / 2026</span>
+        <span class="status-pill status-loading" id="connectionBadge">Memuat data...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Banner Mode Demo (tampil otomatis jika APPS_SCRIPT_URL belum diisi) -->
+    <div class="alert alert-info hidden" id="demoBanner" role="status">
+      <div class="alert-icon">i</div>
+      <div>
+        <strong>Mode Demo Aktif</strong> — URL Google Apps Script belum diatur di <code>config.js</code>.
+        Anda tetap dapat menguji seluruh alur menggunakan data contoh (misal: pilih <strong>ABDILLAH GALIH PANJI UTOMO</strong>, Pembimbing: <strong>AGUNG BUDIONO, S. PD.</strong>).
+      </div>
+    </div>
+
+    <!-- Banner Error Global -->
+    <div class="alert alert-error hidden" id="globalError" role="alert">
+      <div class="alert-icon">!</div>
+      <div id="globalErrorText">Terjadi kesalahan memuat data.</div>
+      <button type="button" class="btn btn-sm btn-outline" id="retryLoadBtn">Coba Lagi</button>
+    </div>
+
+    <!-- Stepper -->
+    <nav class="stepper" aria-label="Tahapan pengisian nilai">
+      <div class="step active" id="stepper1">
+        <span class="step-num">1</span>
+        <span class="step-label">Identitas &amp; Validasi</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="stepper2">
+        <span class="step-num">2</span>
+        <span class="step-label">Input Nilai &amp; Bukti</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="stepper3">
+        <span class="step-num">3</span>
+        <span class="step-label">Selesai</span>
+      </div>
+    </nav>
+
+    <!-- STEP 1: Pilih Nama & Verifikasi Pembimbing -->
+    <section class="card" id="step1Card">
+      <div class="card-header">
+        <div>
+          <h2>1. Identitas Peserta PKL</h2>
+          <p class="card-subtitle">Cari dan pilih nama Anda, lalu verifikasi Nama Pembimbing Sekolah.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost hidden" id="resetStudentBtn">Ganti Siswa</button>
+      </div>
+
+      <div class="form-group">
+        <label for="studentSearchInput">Nama Peserta Didik <span class="req">*</span></label>
+        <div class="combobox" id="studentCombobox">
+          <div class="combobox-input-wrap">
+            <input
+              type="text"
+              id="studentSearchInput"
+              class="form-control"
+              placeholder="Ketik nama lengkap Anda untuk mencari..."
+              autocomplete="off"
+              disabled
+            />
+            <button type="button" class="clear-btn hidden" id="clearSearchBtn" aria-label="Hapus pencarian">&times;</button>
+          </div>
+          <ul class="combobox-list hidden" id="studentDropdown" role="listbox"></ul>
+        </div>
+        <p class="field-hint" id="studentCountHint">Menghubungkan ke database Spreadsheet...</p>
+      </div>
+
+      <!-- Detail Data PKL Siswa -->
+      <div class="student-info-card hidden" id="studentInfoCard">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Nama Peserta</span>
+            <strong class="info-value" id="infoNama">-</strong>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Kelas</span>
+            <strong class="info-value" id="infoKelas">-</strong>
+          </div>
+          <div class="info-item info-span-2">
+            <span class="info-label">Nama DUDI / Tempat PKL</span>
+            <strong class="info-value" id="infoDudi">-</strong>
+          </div>
+          <div class="info-item info-span-2">
+            <span class="info-label">Alamat DUDI</span>
+            <span class="info-value" id="infoAlamat">-</span>
+          </div>
+          <div class="info-item info-span-2">
+            <span class="info-label">Pembimbing DUDI</span>
+            <span class="info-value" id="infoPembimbingDudi">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Peringatan Sudah Input -->
+      <div class="alert alert-warning hidden" id="alreadySubmittedBox" role="status">
+        <div class="alert-icon">&#10003;</div>
+        <div>
+          <strong>Nilai Sudah Tercatat</strong>
+          <p id="alreadySubmittedText" class="mb-0">
+            Nilai PKL Anda sudah pernah diinput sebelumnya. Input hanya diperbolehkan 1 kali. Hubungi guru pembimbing atau admin jika diperlukan perbaikan data.
+          </p>
+        </div>
+      </div>
+
+      <!-- Validasi Pembimbing Sekolah -->
+      <div class="verify-box hidden" id="verifyBox">
+        <div class="form-group">
+          <label for="supervisorSelect">Validasi Nama Pembimbing Sekolah <span class="req">*</span></label>
+          <select id="supervisorSelect" class="form-control">
+            <option value="">-- Pilih Nama Pembimbing Sekolah Anda --</option>
+          </select>
+          <p class="field-hint">Pilih nama guru pembimbing PKL Anda dari sekolah untuk membuka form input nilai.</p>
+        </div>
+
+        <div class="alert alert-error hidden" id="verifyErrorBox" role="alert">
+          <div class="alert-icon">!</div>
+          <span id="verifyErrorText">Nama pembimbing tidak sesuai.</span>
+        </div>
+
+        <div class="actions-end">
+          <button type="button" class="btn btn-primary" id="verifyBtn">
+            <span class="btn-text">Verifikasi Pembimbing</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Terverifikasi -->
+      <div class="verified-banner hidden" id="verifiedBanner">
+        <span class="verified-check">&#10003;</span>
+        <div>
+          <strong>Terverifikasi:</strong> Pembimbing Sekolah (<span id="verifiedSupervisorName"></span>) sesuai dengan data Anda.
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: Input 4 Nilai & Upload Bukti -->
+    <section class="card hidden" id="step2Card">
+      <div class="card-header">
+        <div>
+          <h2>2. Input Skor Penilaian &amp; Foto Bukti</h2>
+          <p class="card-subtitle">Masukkan skor angka <strong>0 – 100</strong> sesuai lembar nilai resmi dari tempat PKL.</p>
+        </div>
+      </div>
+
+      <form id="gradeForm" novalidate>
+        <div class="scores-list">
+          <div class="score-row">
+            <div class="score-desc">
+              <span class="score-num">1</span>
+              <label for="nilai1">Menerapkan <em>soft skills</em> yang dibutuhkan dalam dunia kerja (tempat PKL)</label>
+            </div>
+            <div class="score-input-wrap">
+              <input type="number" id="nilai1" name="nilai1" class="form-control score-input" min="0" max="100" step="any" placeholder="0 - 100" required />
+            </div>
+          </div>
+
+          <div class="score-row">
+            <div class="score-desc">
+              <span class="score-num">2</span>
+              <label for="nilai2">Menerapkan norma, POS dan K3LH yang ada pada dunia kerja (tempat PKL)</label>
+            </div>
+            <div class="score-input-wrap">
+              <input type="number" id="nilai2" name="nilai2" class="form-control score-input" min="0" max="100" step="any" placeholder="0 - 100" required />
+            </div>
+          </div>
+
+          <div class="score-row">
+            <div class="score-desc">
+              <span class="score-num">3</span>
+              <label for="nilai3">Menerapkan kompetensi teknis yang sudah dipelajari di sekolah dan/atau baru dipelajari pada dunia kerja (tempat PKL)</label>
+            </div>
+            <div class="score-input-wrap">
+              <input type="number" id="nilai3" name="nilai3" class="form-control score-input" min="0" max="100" step="any" placeholder="0 - 100" required />
+            </div>
+          </div>
+
+          <div class="score-row">
+            <div class="score-desc">
+              <span class="score-num">4</span>
+              <label for="nilai4">Memahami alur bisnis dunia kerja tempat PKL</label>
+            </div>
+            <div class="score-input-wrap">
+              <input type="number" id="nilai4" name="nilai4" class="form-control score-input" min="0" max="100" step="any" placeholder="0 - 100" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Rata-rata -->
+        <div class="average-bar">
+          <span>Perkiraan Rata-rata Nilai:</span>
+          <strong class="average-value" id="averagePreview">-</strong>
+        </div>
+
+        <!-- Upload Foto Bukti -->
+        <div class="form-group upload-section">
+          <label for="proofFileInput">Foto / Scan Lembar Daftar Nilai PKL <span class="req">*</span></label>
+          <p class="field-hint mb-sm">
+            Unggah foto yang jelas dan terbaca dari lembar daftar nilai yang sudah diisi &amp; ditandatangani tempat PKL (JPG, PNG, WEBP, atau PDF). Foto besar akan dikompres otomatis agar cepat terunggah.
+          </p>
+
+          <label class="dropzone" id="dropzone" for="proofFileInput">
+            <input type="file" id="proofFileInput" accept="image/*,application/pdf" class="sr-only" />
+            <div class="dropzone-empty" id="dropzoneEmpty">
+              <div class="upload-icon">&#128247;</div>
+              <p class="dropzone-title">Klik untuk pilih foto / ambil gambar</p>
+              <p class="dropzone-sub">atau tarik file ke area ini</p>
+            </div>
+            <div class="dropzone-preview hidden" id="dropzonePreview">
+              <img id="previewImg" class="preview-img hidden" alt="Preview foto bukti nilai" />
+              <div id="previewPdfBadge" class="pdf-badge hidden">PDF</div>
+              <div class="preview-meta">
+                <strong id="previewFileName">file.jpg</strong>
+                <span id="previewFileSize">0 KB</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline" id="removeFileBtn">Ganti File</button>
+            </div>
+          </label>
+        </div>
+
+        <!-- Pernyataan Kejujuran -->
+        <label class="checkbox-row">
+          <input type="checkbox" id="confirmCheck" />
+          <span>Saya menyatakan bahwa 4 nilai dan foto bukti lembar nilai yang saya unggah adalah benar dan sesuai dengan hasil penilaian resmi dari tempat PKL.</span>
+        </label>
+
+        <div class="alert alert-error hidden" id="submitErrorBox" role="alert">
+          <div class="alert-icon">!</div>
+          <span id="submitErrorText">Gagal mengirim data.</span>
+        </div>
+
+        <div class="actions-end">
+          <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+            <span class="btn-text">Kirim Nilai PKL</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 3: Tanda Terima Berhasil -->
+    <section class="card hidden" id="step3Card">
+      <div class="success-header">
+        <div class="success-icon">&#10003;</div>
+        <h2>Nilai PKL Berhasil Disimpan!</h2>
+        <p class="card-subtitle">Data nilai dan foto bukti Anda telah masuk ke Google Spreadsheet.</p>
+      </div>
+
+      <div class="receipt-box">
+        <div class="receipt-row"><span>Nama Peserta</span><strong id="recNama">-</strong></div>
+        <div class="receipt-row"><span>Kelas</span><strong id="recKelas">-</strong></div>
+        <div class="receipt-row"><span>Tempat PKL</span><strong id="recDudi">-</strong></div>
+        <div class="receipt-row"><span>Pembimbing Sekolah</span><strong id="recPembimbing">-</strong></div>
+        <hr class="receipt-divider" />
+        <div class="receipt-row"><span>1. Soft Skills</span><strong id="recN1">-</strong></div>
+        <div class="receipt-row"><span>2. Norma, POS &amp; K3LH</span><strong id="recN2">-</strong></div>
+        <div class="receipt-row"><span>3. Kompetensi Teknis</span><strong id="recN3">-</strong></div>
+        <div class="receipt-row"><span>4. Alur Bisnis</span><strong id="recN4">-</strong></div>
+        <div class="receipt-row receipt-avg"><span>Rata-rata</span><strong id="recAvg">-</strong></div>
+        <hr class="receipt-divider" />
+        <div class="receipt-row"><span>Waktu Input</span><strong id="recTime">-</strong></div>
+        <div class="receipt-row">
+          <span>Bukti Foto</span>
+          <a id="recFileLink" href="#" target="_blank" rel="noopener noreferrer" class="link-drive">Lihat di Google Drive &#8599;</a>
+        </div>
+      </div>
+
+      <div class="actions-center">
+        <button type="button" class="btn btn-outline" id="newEntryBtn">Kembali ke Halaman Awal</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2025/2026 SMK Negeri 1 Giritontro &bull; Sistem Input Nilai PKL</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
