@@ -100,6 +100,9 @@
     clearRekapSearchBtn: document.getElementById('clearRekapSearchBtn'),
     rekapSearchDropdown: document.getElementById('rekapSearchDropdown'),
     studentCountHint: document.getElementById('studentCountHint'),
+    countTotal: document.getElementById('countTotal'),
+    countDone: document.getElementById('countDone'),
+    countPending: document.getElementById('countPending'),
 
     resultCard: document.getElementById('resultCard'),
     resNama: document.getElementById('resNama'),
@@ -152,6 +155,15 @@
     return null;
   }
 
+  function updateCounters() {
+    const total = state.records.length;
+    const done = state.records.filter(r => r.sudahInput).length;
+    const pending = total - done;
+    el.countTotal.textContent = String(total);
+    el.countDone.textContent = String(done);
+    el.countPending.textContent = String(pending);
+  }
+
   async function loadData() {
     if (cfg.SCHOOL_NAME) el.schoolNameLabel.textContent = cfg.SCHOOL_NAME;
     if (cfg.ACADEMIC_YEAR) el.academicYearLabel.textContent = cfg.ACADEMIC_YEAR;
@@ -159,6 +171,9 @@
     el.rekapError.classList.add('hidden');
     el.connectionBadge.className = 'status-pill status-loading';
     el.connectionBadge.textContent = 'Memuat data...';
+    el.countTotal.textContent = '-';
+    el.countDone.textContent = '-';
+    el.countPending.textContent = '-';
     el.searchInput.disabled = true;
     el.refreshBtn.disabled = true;
 
@@ -186,6 +201,7 @@
         el.connectionBadge.textContent = 'Terhubung ke Spreadsheet';
       }
 
+      updateCounters();
       el.searchInput.disabled = false;
       el.studentCountHint.textContent =
         'Tersedia ' + state.records.length + ' peserta PKL. Ketik nama untuk memunculkan daftar.';

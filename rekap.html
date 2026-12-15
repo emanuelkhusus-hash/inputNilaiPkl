@@ -52,6 +52,22 @@
         <button type="button" class="btn btn-sm btn-outline" id="refreshBtn">Muat Ulang</button>
       </div>
 
+      <!-- Ringkasan Otomatis Sudah & Belum Input -->
+      <div class="rekap-counters" aria-label="Ringkasan pengisian nilai">
+        <div class="counter-box">
+          <span class="counter-label">Total Peserta</span>
+          <strong class="counter-num" id="countTotal">-</strong>
+        </div>
+        <div class="counter-box counter-done">
+          <span class="counter-label">Sudah Terisi</span>
+          <strong class="counter-num" id="countDone">-</strong>
+        </div>
+        <div class="counter-box counter-pending">
+          <span class="counter-label">Belum Terisi</span>
+          <strong class="counter-num" id="countPending">-</strong>
+        </div>
+      </div>
+
       <div class="form-group mb-0">
         <label for="searchInput">Nama Peserta Didik</label>
         <div class="combobox" id="rekapSearchCombobox">
